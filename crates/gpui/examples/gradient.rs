@@ -1,7 +1,10 @@
 use gpui::{
-    App, Application, Bounds, ColorSpace, Context, Half, Render, Window, WindowOptions, canvas,
-    div, linear_color_stop, linear_gradient, point, prelude::*, px, size,
+    actions, App, Application, Bounds, ColorSpace, Context, KeyBinding, Render, Window,
+    WindowBounds, WindowOptions, div, linear_color_stop, linear_gradient, prelude::*, px, rgb,
+    size,
 };
+
+actions!(gradient, [Quit]);
 
 struct GradientViewer {
     color_space: ColorSpace,
@@ -19,20 +22,23 @@ impl Render for GradientViewer {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let color_space = self.color_space;
 
+        // #F3F4F6 color
+        let gray_f3f4f6 = rgb(0xF3F4F6);
+
         div()
             .bg(gpui::white())
             .size_full()
             .p_4()
             .flex()
             .flex_col()
-            .gap_3()
+            .gap_4()
             .child(
                 div()
                     .flex()
                     .gap_2()
                     .justify_between()
                     .items_center()
-                    .child("Gradient Examples")
+                    .child("Gradient Examples (Cmd+Q to quit)")
                     .child(
                         div().flex().gap_2().items_center().child(
                             div()
@@ -43,6 +49,7 @@ impl Render for GradientViewer {
                                 .text_sm()
                                 .bg(gpui::black())
                                 .text_color(gpui::white())
+                                .rounded_md()
                                 .child(format!("{}", color_space))
                                 .active(|this| this.opacity(0.8))
                                 .on_click(cx.listener(move |this, _, _, cx| {
@@ -55,6 +62,7 @@ impl Render for GradientViewer {
                         ),
                     ),
             )
+            // Gradient 1: #F3F4F6 from 100% to 0% opacity (fade out effect)
             .child(
                 div()
                     .flex()
@@ -62,190 +70,100 @@ impl Render for GradientViewer {
                     .gap_3()
                     .child(
                         div()
-                            .size_full()
+                            .flex_1()
                             .rounded_xl()
+                            .border_1()
+                            .border_color(rgb(0xE5E7EB))
+                            .bg(linear_gradient(
+                                180.,
+                                linear_color_stop(gray_f3f4f6, 0.),
+                                linear_color_stop(gpui::transparent_white(), 1.),
+                            ))
                             .flex()
                             .items_center()
                             .justify_center()
-                            .bg(gpui::red())
-                            .text_color(gpui::white())
-                            .child("Solid Color"),
+                            .child("#F3F4F6 → Transparent"),
                     )
                     .child(
                         div()
-                            .size_full()
+                            .flex_1()
                             .rounded_xl()
+                            .border_1()
+                            .border_color(rgb(0xE5E7EB))
+                            .bg(linear_gradient(
+                                0.,
+                                linear_color_stop(gray_f3f4f6, 0.),
+                                linear_color_stop(gpui::transparent_white(), 1.),
+                            ))
                             .flex()
                             .items_center()
                             .justify_center()
-                            .bg(gpui::blue())
-                            .text_color(gpui::white())
-                            .child("Solid Color"),
+                            .child("Transparent → #F3F4F6"),
                     ),
             )
+            // Gradient 2: Red to Blue (45 degrees)
             .child(
                 div()
-                    .flex()
                     .flex_1()
-                    .gap_3()
-                    .h_24()
+                    .rounded_xl()
+                    .bg(linear_gradient(
+                        45.,
+                        linear_color_stop(gpui::red(), 0.),
+                        linear_color_stop(gpui::blue(), 1.),
+                    )
+                    .color_space(color_space))
+                    .flex()
+                    .items_center()
+                    .justify_center()
                     .text_color(gpui::white())
-                    .child(
-                        div().flex_1().rounded_xl().bg(linear_gradient(
-                            45.,
-                            linear_color_stop(gpui::red(), 0.),
-                            linear_color_stop(gpui::blue(), 1.),
-                        )
-                        .color_space(color_space)),
-                    )
-                    .child(
-                        div().flex_1().rounded_xl().bg(linear_gradient(
-                            135.,
-                            linear_color_stop(gpui::red(), 0.),
-                            linear_color_stop(gpui::green(), 1.),
-                        )
-                        .color_space(color_space)),
-                    )
-                    .child(
-                        div().flex_1().rounded_xl().bg(linear_gradient(
-                            225.,
-                            linear_color_stop(gpui::green(), 0.),
-                            linear_color_stop(gpui::blue(), 1.),
-                        )
-                        .color_space(color_space)),
-                    )
-                    .child(
-                        div().flex_1().rounded_xl().bg(linear_gradient(
-                            315.,
-                            linear_color_stop(gpui::green(), 0.),
-                            linear_color_stop(gpui::yellow(), 1.),
-                        )
-                        .color_space(color_space)),
-                    ),
+                    .child("Red → Blue (45°)"),
             )
+            // Gradient 3: Green to Yellow (horizontal)
             .child(
                 div()
-                    .flex()
                     .flex_1()
-                    .gap_3()
-                    .h_24()
+                    .rounded_xl()
+                    .bg(linear_gradient(
+                        90.,
+                        linear_color_stop(gpui::green(), 0.),
+                        linear_color_stop(gpui::yellow(), 1.),
+                    )
+                    .color_space(color_space))
+                    .flex()
+                    .items_center()
+                    .justify_center()
                     .text_color(gpui::white())
-                    .child(
-                        div().flex_1().rounded_xl().bg(linear_gradient(
-                            0.,
-                            linear_color_stop(gpui::red(), 0.),
-                            linear_color_stop(gpui::white(), 1.),
-                        )
-                        .color_space(color_space)),
-                    )
-                    .child(
-                        div().flex_1().rounded_xl().bg(linear_gradient(
-                            90.,
-                            linear_color_stop(gpui::blue(), 0.),
-                            linear_color_stop(gpui::white(), 1.),
-                        )
-                        .color_space(color_space)),
-                    )
-                    .child(
-                        div().flex_1().rounded_xl().bg(linear_gradient(
-                            180.,
-                            linear_color_stop(gpui::green(), 0.),
-                            linear_color_stop(gpui::white(), 1.),
-                        )
-                        .color_space(color_space)),
-                    )
-                    .child(
-                        div().flex_1().rounded_xl().bg(linear_gradient(
-                            360.,
-                            linear_color_stop(gpui::yellow(), 0.),
-                            linear_color_stop(gpui::white(), 1.),
-                        )
-                        .color_space(color_space)),
-                    ),
+                    .child("Green → Yellow (90°)"),
             )
-            .child(
-                div().flex_1().rounded_xl().bg(linear_gradient(
-                    0.,
-                    linear_color_stop(gpui::green(), 0.05),
-                    linear_color_stop(gpui::yellow(), 0.95),
-                )
-                .color_space(color_space)),
-            )
-            .child(
-                div().flex_1().rounded_xl().bg(linear_gradient(
-                    90.,
-                    linear_color_stop(gpui::blue(), 0.05),
-                    linear_color_stop(gpui::red(), 0.95),
-                )
-                .color_space(color_space)),
-            )
+            // Gradient 4: Purple to Orange (vertical)
             .child(
                 div()
-                    .flex()
                     .flex_1()
-                    .gap_3()
-                    .child(
-                        div().flex().flex_1().gap_3().child(
-                            div().flex_1().rounded_xl().bg(linear_gradient(
-                                90.,
-                                linear_color_stop(gpui::blue(), 0.5),
-                                linear_color_stop(gpui::red(), 0.5),
-                            )
-                            .color_space(color_space)),
-                        ),
+                    .rounded_xl()
+                    .bg(linear_gradient(
+                        180.,
+                        linear_color_stop(rgb(0x8B5CF6), 0.), // Purple
+                        linear_color_stop(rgb(0xF97316), 1.), // Orange
                     )
-                    .child(
-                        div().flex_1().rounded_xl().bg(linear_gradient(
-                            180.,
-                            linear_color_stop(gpui::green(), 0.),
-                            linear_color_stop(gpui::blue(), 0.5),
-                        )
-                        .color_space(color_space)),
-                    ),
+                    .color_space(color_space))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .text_color(gpui::white())
+                    .child("Purple → Orange (180°)"),
             )
-            .child(div().h_24().child(canvas(
-                move |_, _, _| {},
-                move |bounds, _, window, _| {
-                    let size = size(bounds.size.width * 0.8, px(80.));
-                    let square_bounds = Bounds {
-                        origin: point(
-                            bounds.size.width.half() - size.width.half(),
-                            bounds.origin.y,
-                        ),
-                        size,
-                    };
-                    let height = square_bounds.size.height;
-                    let horizontal_offset = height;
-                    let vertical_offset = px(30.);
-                    let mut builder = gpui::PathBuilder::fill();
-                    builder.move_to(square_bounds.bottom_left());
-                    builder
-                        .line_to(square_bounds.origin + point(horizontal_offset, vertical_offset));
-                    builder.line_to(
-                        square_bounds.top_right() + point(-horizontal_offset, vertical_offset),
-                    );
-
-                    builder.line_to(square_bounds.bottom_right());
-                    builder.line_to(square_bounds.bottom_left());
-                    let path = builder.build().unwrap();
-                    window.paint_path(
-                        path,
-                        linear_gradient(
-                            180.,
-                            linear_color_stop(gpui::red(), 0.),
-                            linear_color_stop(gpui::blue(), 1.),
-                        )
-                        .color_space(color_space),
-                    );
-                },
-            )))
     }
 }
 
 fn main() {
     Application::new().run(|cx: &mut App| {
+        cx.on_action(|_: &Quit, cx| cx.quit());
+        cx.bind_keys([KeyBinding::new("cmd-q", Quit, None)]);
+
+        let bounds = Bounds::centered(None, size(px(600.), px(500.)), cx);
         cx.open_window(
             WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(bounds)),
                 focus: true,
                 ..Default::default()
             },
