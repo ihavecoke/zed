@@ -1,7 +1,6 @@
 use gpui::{
-    actions, App, Application, Bounds, ColorSpace, Context, KeyBinding, Render, Window,
-    WindowBounds, WindowOptions, div, linear_color_stop, linear_gradient, prelude::*, px, rgb,
-    size,
+    App, Application, Bounds, ColorSpace, Context, KeyBinding, Render, Window, WindowBounds,
+    WindowOptions, actions, div, linear_color_stop, linear_gradient, prelude::*, px, rgb, size,
 };
 
 actions!(gradient, [Quit]);
@@ -101,7 +100,24 @@ impl Render for GradientViewer {
                             .child("Transparent → #F3F4F6"),
                     ),
             )
-            // Gradient 2: Red to Blue (45 degrees)
+            // Gradient 2: #CCC from 100% to 0% (top to bottom fade)
+            .child(
+                div()
+                    .flex_1()
+                    .rounded_xl()
+                    .border_1()
+                    .border_color(rgb(0xE5E7EB))
+                    .bg(linear_gradient(
+                        180.,                                             // 180° = top to bottom
+                        linear_color_stop(rgb(0xCCCCCC), 0.),             // Top: #CCC fully opaque
+                        linear_color_stop(gpui::transparent_white(), 1.), // Bottom: fully transparent
+                    ))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child("#CCC 100% → 0% (Top→Bottom)"),
+            )
+            // Gradient 3: Red to Blue (45 degrees)
             .child(
                 div()
                     .flex_1()
